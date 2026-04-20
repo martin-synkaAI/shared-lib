@@ -7,7 +7,7 @@ Standardized CI/CD pipeline functions for all product teams.
 In your Jenkinsfile:
 
 ```groovy
-@Library('iar-shared-lib') _
+@Library('shared-lib') _
 cppPipeline(image: 'your-product', version: '1.0.0')
 ```
 
