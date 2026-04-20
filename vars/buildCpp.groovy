@@ -24,6 +24,8 @@ def call(Map config = [:]) {
 
     // Run Docker multi-stage build targeting the 'builder' stage
     // This compiles the code, runs tests inside Docker, and runs analysis
+    def startTime = System.currentTimeMillis()
+
     sh """
         docker build \
             --target builder \
@@ -31,5 +33,8 @@ def call(Map config = [:]) {
             .
     """
 
-    echo "Build complete: ${image}:builder-${buildNumber}"
+    def duration = (System.currentTimeMillis() - startTime) / 1000
+    echo "Build completed in ${duration} seconds."
+    echo "📊 DORA metric: Build duration = ${duration}s for ${image}"
+
 }
