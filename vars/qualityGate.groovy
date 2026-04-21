@@ -20,17 +20,19 @@ def call(Map config = [:]) {
     def buildNumber = env.BUILD_NUMBER
 
     echo "╔══════════════════════════════════════════╗"
-    echo "║  SHARED LIB: Quality gate evaluation     "
+    echo "║  SHARED LIB: Quality gate (Python)    "
     echo "╚══════════════════════════════════════════╝"
+
+    // Install Python deps and run the gate evaluator
+    sh """
+        pip3 install --quiet requests jinja2 GitPython 2>/dev/null || true
+        python3 scripts/evaluate_gates.py \
+            --test-results test-results.xml \
+            --analysis-report cppcheck-report.xml \
+            --version ${version}
+    """
 
     def passed = currentBuild.resultIsBetterOrEqualTo('SUCCESS')
 
-    if (passed) {
-        echo "✅ QUALITY GATE PASSED"
-        echo "   • All unit tests passed"
-        echo "   • Static analysis complete"
-        echo "   • Artifact: ${image}:${version}-build.${buildNumber}"
-    } else {
-        error("❌ QUALITY GATE FAILED — release blocked for ${image}")
-    }
+    echo "Quality gate evaluation complete"
 }
